@@ -3,10 +3,8 @@ package com.pluralsight.sneakerdrops.controllers;
 import com.pluralsight.sneakerdrops.models.Sneaker;
 import com.pluralsight.sneakerdrops.service.SneakerService;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -36,7 +34,40 @@ public class SneakerController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No sneaker with id " + id);
         }
 
-
         return sneaker;
+    }
+
+    @PostMapping
+    public ResponseEntity<Sneaker> create(@RequestBody Sneaker sneaker) {
+        Sneaker saved = sneakerService.create(sneaker);
+        return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+    }
+
+    @PutMapping("/{id}")
+    public Sneaker update(@PathVariable int id, @RequestBody Sneaker sneaker) {
+        Sneaker updated = sneakerService.update(id, sneaker);
+
+        if(id <= 0){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sneaker ids are positive values starting at 1");
+        }
+        if (updated == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No game with id " + id);
+        }
+
+        return updated;
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable int id) {
+        boolean deleted = sneakerService.delete(id);
+
+        if(id <= 0){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sneaker ids are positive values starting at 1");
+        }
+        if (!deleted) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No game with id " + id);
+        }
+
+        return ResponseEntity.noContent().build();
     }
 }
