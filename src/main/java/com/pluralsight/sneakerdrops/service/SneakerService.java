@@ -21,4 +21,33 @@ public class SneakerService {
     public Sneaker getById(int id){
         return sneakerRepository.findById(id).orElse(null);
     }
+
+    public Sneaker create(Sneaker sneaker) {
+        sneaker.setSneakerId(0);
+        return sneakerRepository.save(sneaker);
+    }
+
+    public Sneaker update(int id, Sneaker sneaker) {
+        Sneaker existing = sneakerRepository.findById(id).orElse(null);
+        if (existing == null) {
+            return null;
+        }
+        existing.setBrand(sneaker.getBrand());
+        existing.setModel(sneaker.getModel());
+        existing.setPrice(sneaker.getPrice());
+        existing.setReleaseYear(sneaker.getReleaseYear());
+        existing.setLimitedEdition(sneaker.isLimitedEdition());
+
+        return sneakerRepository.save(existing);
+    }
+
+    public boolean delete(int id) {
+        if (!sneakerRepository.existsById(id)) {
+            return false;
+        }
+
+        sneakerRepository.deleteById(id);
+        return true;
+    }
+
 }
